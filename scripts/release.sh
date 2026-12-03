@@ -38,8 +38,13 @@ team=$(sed -nE 's/.*\(([A-Z0-9]{10})\)$/\1/p' <<< "$CLICKITY_SIGN_IDENTITY")
 notes=$(awk -v v="## $version" '$0 == v {on=1; next} /^## / && on {exit} on' CHANGELOG.md | sed '/./,$!d')
 [[ -n $notes ]] || { echo "✗ CHANGELOG.md has no '## $version' section."; exit 1; }
 
-# Each build needs a higher number than the last for Sparkle: the commit count only grows on main
-build=$(git rev-list --count HEAD)
+# Each build needs a higher number than the last for Sparkle: the commit count only grows on main.
+# 1.0.0 shipped as build 16 from a history that was later cut to 12 commits, so add 4.
+build=$(( $(git rev-list --count HEAD) + 4 ))
+published=$(gh release download --repo "$repo" --pattern appcast.xml --output - 2>/dev/null |
+  sed -nE 's:.*<sparkle\:version>([0-9]+)</sparkle\:version>.*:\1:p' | head -1)
+(( build > ${published:-0} )) ||
+  { echo "✗ Build $build is not higher than the published build $published, so Sparkle would not offer it."; exit 1; }
 [[ -z $(git status --porcelain -- Clickity Clickity.xcodeproj) ]] || { echo "✗ Commit the app's changes first."; exit 1; }
 
 # The update key goes into the release build only, so local builds never update themselves

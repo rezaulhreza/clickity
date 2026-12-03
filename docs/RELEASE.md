@@ -66,8 +66,10 @@ The scripts read optional overrides from `~/.config/clickity/release.env`: `CLIC
 
 ## Versions and builds
 
-- The version (`1.0.1`) is what people see. The build number is the commit count of `HEAD`, so it
-  always grows on `main`. Sparkle compares build numbers, so release from `main` only.
+- The version (`1.0.1`) is what people see. The build number is the commit count of `HEAD` plus 4,
+  so it always grows on `main`. The 4 is there because 1.0.0 shipped as build 16 from a history
+  that was later cut to 12 commits. Sparkle compares build numbers, so release from `main` only.
+  `scripts/release.sh` stops when the build is not higher than the published one.
 - The update key goes into `Info.plist` for the release build only, and `git checkout` puts the
   placeholder back. Builds from `scripts/install.sh` keep the placeholder, so they never update
   themselves and Settings says so.
