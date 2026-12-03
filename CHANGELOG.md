@@ -3,6 +3,11 @@
 What changed in each release, in plain words. `scripts/release.sh` puts a version's section in the
 update window and on the GitHub release, and stops when the section is missing.
 
+## 1.0.1
+
+- Clickity no longer leaves a `default.profraw` file in folders where an AI agent uses it. You can
+  delete any of these files that the last version left behind.
+
 ## 1.0.0
 
 The first release of Clickity.
